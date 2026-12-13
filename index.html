@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Award Value">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Award Redemption Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#1b2940;--text:#f4f7fb;--muted:#a8b4c7;--line:#2b3a52;--accent:#7dd3fc;--good:#34d399;--warn:#fbbf24;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2d,#0b1220 300px);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:0 auto}.top{padding:24px 4px 18px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:28px;line-height:1.1;margin:8px 0}p{color:var(--muted);line-height:1.45;margin:7px 0}
+.panel{background:rgba(21,31,48,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 30px #0002}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}label{font-size:13px;color:var(--muted);font-weight:650}
+input,select{width:100%;min-height:48px;border-radius:12px;border:1px solid #3a4a63;background:#0e1828;color:var(--text);padding:0 12px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 2px #7dd3fc22}
+.segment{display:flex;background:#0e1828;border:1px solid var(--line);padding:4px;border-radius:13px;gap:4px}.segment button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:9px;font-weight:750;font-size:14px}.segment button.active{background:#29415c;color:#fff}
+.result{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}.big{font-size:38px;font-weight:850;letter-spacing:-.04em}.unit{color:var(--muted);font-size:13px}.status{font-size:13px;font-weight:800;padding:7px 10px;border-radius:999px;background:#263548;color:var(--muted);white-space:nowrap}.status.good{color:#052e22;background:var(--good)}.status.mid{color:#3b2600;background:var(--warn)}.status.low{color:#450a17;background:var(--bad)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:#0e1828;border:1px solid var(--line);border-radius:13px;padding:12px}.stat b{display:block;font-size:18px;margin-top:4px}.stat span{color:var(--muted);font-size:12px}
+h2{font-size:17px;margin:0 0 12px}.hint{font-size:12px;color:var(--muted)}.bar{height:9px;background:#0c1523;border-radius:99px;overflow:hidden;margin:12px 0 5px}.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+button.primary{width:100%;border:0;border-radius:13px;background:#7dd3fc;color:#082033;font-weight:850;font-size:16px;padding:14px;margin-top:10px}
+footer{font-size:12px;color:var(--muted);padding:8px 4px 24px}a{color:var(--accent)}
+@media(max-width:390px){.grid{gap:8px}.panel{padding:15px}.big{font-size:34px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="eyebrow">Travel points toolkit</div>
+<h1>Award Redemption<br>Calculator</h1>
+<p>Compare the value of American AAdvantage and Delta SkyMiles awards before you book.</p>
+</header>
+<section class="panel">
+<h2>1 · Choose your award</h2>
+<div class="field"><label>LOYALTY PROGRAM</label><div class="segment" role="group" aria-label="Airline">
+<button id="aa" class="active" type="button">American (AA)</button><button id="dl" type="button">Delta (DL)</button>
+</div></div>
+<div class="field"><label for="cabin">CABIN / TRIP TYPE</label><select id="cabin">
+<option value="de">Domestic Economy</option><option value="df">Domestic First Class</option><option value="ie">International Economy</option><option value="ib">International Business</option>
+</select></div>
+</section>
+<section class="panel">
+<h2>2 · Enter ticket details</h2>
+<div class="grid">
+<div class="field"><label for="cash">Comparable cash fare ($)</label><input id="cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="850"></div>
+<div class="field"><label for="miles">Miles required</label><input id="miles" type="number" inputmode="numeric" min="1" step="1" placeholder="60000"></div>
+<div class="field"><label for="taxes">Award taxes & fees ($)</label><input id="taxes" type="number" inputmode="decimal" min="0" step="0.01" placeholder="80"></div>
+<div class="field"><label for="surcharge">Other booking costs ($)</label><input id="surcharge" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+</div>
+<p class="hint">Use the cash price you would realistically pay for the same itinerary and cabin—not an inflated walk-up fare.</p>
+</section>
+<section class="panel" aria-live="polite">
+<h2>3 · Your redemption value</h2>
+<div class="result"><div><div class="big" id="cpm">—</div><div class="unit">cents per mile</div></div><div class="status" id="rating">Enter details</div></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="stats">
+<div class="stat"><span>Net cash avoided</span><b id="net">$—</b></div>
+<div class="stat"><span>Redemption benchmark</span><b id="target">—</b></div>
+<div class="stat"><span>Value of miles used</span><b id="milevalue">$—</b></div>
+<div class="stat"><span>Above / below target</span><b id="difference">—</b></div>
+</div>
+<p id="explain" class="hint">Enter the cash fare, miles, and taxes to calculate your value.</p>
+</section>
+<section class="panel" id="comparePanel">
+<h2>4 · Compare AA vs Delta for the same flight</h2>
+<p class="hint">Enter the award quotes for the same itinerary, cabin, and dates. The cash fare is shared with the main calculator above.</p>
+<div class="grid">
+<div class="stat" style="grid-column:1/-1"><span>Comparable cash fare</span><b id="compareCash">Enter cash fare above</b></div>
+<div class="field"><label for="aaMiles">AA miles required</label><input id="aaMiles" type="number" inputmode="numeric" min="1" placeholder="Example: 45000"></div>
+<div class="field"><label for="aaFees">AA taxes & fees ($)</label><input id="aaFees" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Example: 80"></div>
+<div class="field"><label for="dlMiles">Delta miles required</label><input id="dlMiles" type="number" inputmode="numeric" min="1" placeholder="Example: 62000"></div>
+<div class="field"><label for="dlFees">Delta taxes & fees ($)</label><input id="dlFees" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Example: 12"></div>
+<div class="field"><label for="aaVal">Your AA mile value (¢)</label><input id="aaVal" type="number" inputmode="decimal" min="0" step="0.1" value="1.5"></div>
+<div class="field"><label for="dlVal">Your Delta mile value (¢)</label><input id="dlVal" type="number" inputmode="decimal" min="0" step="0.1" value="1.2"></div>
+</div>
+<div class="stats">
+<div class="stat"><span>AA redemption value</span><b id="aaCPM">—</b></div>
+<div class="stat"><span>Delta redemption value</span><b id="dlCPM">—</b></div>
+<div class="stat"><span>AA estimated out-of-pocket + miles cost*</span><b id="aaCost">—</b></div>
+<div class="stat"><span>Delta estimated out-of-pocket + miles cost*</span><b id="dlCost">—</b></div>
+</div>
+<div class="result" style="margin-top:16px"><div><div class="big" id="winner" style="font-size:25px">Add both award quotes</div><div class="unit" id="winnerDetail">We'll compare value and your personal mile valuations.</div></div><div class="status" id="winnerBadge">Waiting</div></div>
+<p class="hint">*Estimated economic cost = miles used × your personal value per mile + award taxes/fees. This helps compare your own opportunity cost, not just headline cents-per-mile.</p>
+</section>
+<section class="panel">
+<h2>5 · Cash vs award break-even</h2>
+<p class="hint">Based on the personal mile values entered above, this estimates the maximum miles that would make an award's economic cost equal the cash fare.</p>
+<div class="stats">
+<div class="stat"><span>AA break-even miles</span><b id="aaBreak">—</b></div>
+<div class="stat"><span>Delta break-even miles</span><b id="dlBreak">—</b></div>
+</div>
+<p class="hint">Lower award pricing than the break-even number is generally more attractive at your stated mile valuation, assuming comparable itinerary and fees.</p>
+</section>
+<section class="panel">
+<h2>Reference targets</h2>
+<p class="hint">Starting-point benchmarks, not guaranteed market values. AA and Delta award pricing changes frequently.</p>
+<div class="grid">
+<div class="stat"><span>AA · Domestic Economy</span><b>1.3–1.5¢</b></div>
+<div class="stat"><span>AA · Domestic First</span><b>1.5–2.0¢</b></div>
+<div class="stat"><span>AA · Intl Economy</span><b>1.5–1.8¢</b></div>
+<div class="stat"><span>AA · Intl Business</span><b>2.5–3.5¢</b></div>
+<div class="stat"><span>Delta · Domestic Economy</span><b>1.1–1.3¢</b></div>
+<div class="stat"><span>Delta · Domestic First</span><b>1.2–1.5¢</b></div>
+<div class="stat"><span>Delta · Intl Economy</span><b>1.2–1.5¢</b></div>
+<div class="stat"><span>Delta · Intl Business</span><b>1.5–2.0¢</b></div>
+</div>
+<p class="hint">Benchmarks are approximate planning ranges. For the calculator rating, the target is the midpoint of each range.</p>
+</section>
+<button class="primary" id="reset" type="button">Reset calculator</button>
+<footer>Calculation: (comparable cash fare − award taxes/fees − other booking costs) ÷ miles × 100. Comparison also estimates economic cost using your own mile valuations. Benchmarks and mile valuations are subjective planning inputs, not live award quotes. Consider cancellation rules, schedule, baggage, seat fees, and miles earned on a paid ticket before deciding.</footer>
+</main>
+<script>
+const targets={
+ aa:{de:[1.3,1.5],df:[1.5,2.0],ie:[1.5,1.8],ib:[2.5,3.5]},
+ dl:{de:[1.1,1.3],df:[1.2,1.5],ie:[1.2,1.5],ib:[1.5,2.0]}
+};
+let airline='aa';
+const $=id=>document.getElementById(id);
+function money(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})}
+function update(){
+ const cash=Number($('cash').value), miles=Number($('miles').value), taxes=Number($('taxes').value||0), extra=Number($('surcharge').value||0);
+ const [lo,hi]=targets[airline][$('cabin').value], mid=(lo+hi)/2;
+ $('target').textContent=mid.toFixed(2)+'¢';
+ updateCompare();
+ if(!(cash>0&&miles>0)||cash<taxes+extra){$('cpm').textContent='—';$('rating').textContent='Enter details';$('rating').className='status';$('net').textContent='$—';$('milevalue').textContent='$—';$('difference').textContent='—';$('bar').style.width='0%';$('explain').textContent='Enter a valid cash fare, miles, and fees. Cash fare must exceed fees.';return}
+ const net=cash-taxes-extra, cpm=net/miles*100, delta=cpm-mid;
+ $('cpm').textContent=cpm.toFixed(2)+'¢';$('net').textContent=money(net);$('milevalue').textContent=money(miles*cpm/100);
+ $('difference').textContent=(delta>=0?'+':'')+delta.toFixed(2)+'¢';
+ let level, label;
+ if(cpm>=hi*1.25){level='good';label='Excellent'}
+ else if(cpm>=hi){level='good';label='Very good'}
+ else if(cpm>=lo){level='mid';label='Fair / good'}
+ else {level='low';label='Below target'}
+ $('rating').className='status '+level;$('rating').textContent=label;
+ $('bar').style.width=Math.min(100,cpm/(hi*1.5)*100)+'%';
+ $('explain').textContent=`Your redemption is ${cpm>=mid?'above':'below'} the ${airline.toUpperCase()} ${$('cabin').selectedOptions[0].text.toLowerCase()} midpoint of ${mid.toFixed(2)}¢ per mile (range ${lo.toFixed(1)}–${hi.toFixed(1)}¢).`;
+}
+function updateCompare(){
+ const cash=Number($('cash').value)||0;
+ const am=Number($('aaMiles').value), af=Number($('aaFees').value||0);
+ const dm=Number($('dlMiles').value), df=Number($('dlFees').value||0);
+ const av=Number($('aaVal').value||0), dv=Number($('dlVal').value||0);
+ $('compareCash').textContent=cash>0?money(cash):'Enter cash fare above';
+ const aaValid=cash>0&&am>0&&cash>=af, dlValid=cash>0&&dm>0&&cash>=df;
+ const aaCP=aaValid?(cash-af)/am*100:null, dlCP=dlValid?(cash-df)/dm*100:null;
+ $('aaCPM').textContent=aaValid?aaCP.toFixed(2)+'¢ / mile':'—';
+ $('dlCPM').textContent=dlValid?dlCP.toFixed(2)+'¢ / mile':'—';
+ const ac=aaValid?am*av/100+af:null, dc=dlValid?dm*dv/100+df:null;
+ $('aaCost').textContent=aaValid?money(ac):'—'; $('dlCost').textContent=dlValid?money(dc):'—';
+ $('aaBreak').textContent=cash>af&&av>0?Math.floor((cash-af)/(av/100)).toLocaleString('en-US'):'—';
+ $('dlBreak').textContent=cash>df&&dv>0?Math.floor((cash-df)/(dv/100)).toLocaleString('en-US'):'—';
+ const badge=$('winnerBadge');
+ if(aaValid&&dlValid){
+   if(ac<dc){$('winner').textContent='AA is the better fit';$('winnerDetail').textContent=`Estimated economic cost is ${money(dc-ac)} lower than Delta.`;badge.textContent='AA wins';badge.className='status good';}
+   else if(dc<ac){$('winner').textContent='Delta is the better fit';$('winnerDetail').textContent=`Estimated economic cost is ${money(ac-dc)} lower than AA.`;badge.textContent='Delta wins';badge.className='status good';}
+   else {$('winner').textContent='Estimated costs are tied';$('winnerDetail').textContent='Compare schedules, flexibility, seats, and cancellation rules.';badge.textContent='Tie';badge.className='status mid';}
+ } else if(aaValid||dlValid){$('winner').textContent=(aaValid?'AA':'Delta')+' quote entered';$('winnerDetail').textContent='Enter the other program’s quote to compare both.';badge.textContent='Partial';badge.className='status';}
+ else {$('winner').textContent='Add both award quotes';$('winnerDetail').textContent='We’ll compare value and your personal mile valuations.';badge.textContent='Waiting';badge.className='status';}
+}
+$('aa').onclick=()=>{airline='aa';$('aa').classList.add('active');$('dl').classList.remove('active');update()};
+$('dl').onclick=()=>{airline='dl';$('dl').classList.add('active');$('aa').classList.remove('active');update()};
+['cabin','cash','miles','taxes','surcharge','aaMiles','aaFees','dlMiles','dlFees','aaVal','dlVal'].forEach(id=>$(id).addEventListener('input',update));
+$('reset').onclick=()=>{$('cash').value='';$('miles').value='';$('taxes').value='';$('surcharge').value='0';$('cabin').value='de';['aaMiles','aaFees','dlMiles','dlFees'].forEach(id=>$(id).value='');$('aaVal').value='1.5';$('dlVal').value='1.2';airline='aa';$('aa').classList.add('active');$('dl').classList.remove('active');update()};
+update();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
